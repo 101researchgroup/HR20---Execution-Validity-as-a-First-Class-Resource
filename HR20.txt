@@ -1,0 +1,988 @@
+﻿Chapter 20
+
+Execution Validity as a First-Class
+Resource
+
+Semantic Allocation, Consumption, and Exhaustion of Execution
+Authority
+
+Honza Rožek
+Abstract
+
+This document specifies an execution architecture in which execution
+validity is treated as a first-class computational resource governing the
+authority, lifetime, and scope of computation. Unlike conventional sys-
+tems that implicitly assume execution remains valid while resources are
+available or authorization checks succeed, the proposed model defines
+validity as an explicit, bounded, and consumable component of execution
+state.
+Execution validity authorizes state transitions semantically. Each admis-
+sible transition deterministically consumes a defined amount of validity,
+and execution is permitted to proceed only while sufficient validity re-
+mains. Validity is independent of physical resources, timing, identity,
+or trust boundaries, and is neither inferred nor replenished implicitly
+during execution.
+A central contribution of this work is the formal linkage between validity
+exhaustion and state collapse. When execution validity is exhausted,
+execution deterministically collapses and cannot produce a valid result.
+Termination is therefore enforced by semantic necessity rather than by
+external interruption, monitoring, or heuristic limits.
+The framework further defines explicit validity budgets, deterministic
+accounting rules, conservation under delegation, and non-bypassable en-
+forcement invariants. Delegation and transfer of validity enable bounded
+propagation of execution authority while preserving isolation, predictabil-
+ity, and auditability across distributed and delegated execution contexts.
+Within the QFC stack, this chapter defines the authority-governing
+core of Book II, providing the semantic foundation for security via
+state collapse, deterministic replay, audit-native execution, and governed
+operator-native computation across QVM- and QFM-based systems.
+
+1 Introduction and Motivation
+This patent specification describes an execution architecture in which execution validity is treated
+as a first-class computational resource.
+Conventional systems implicitly assume that execution remains valid as long as authorization
+checks succeed or resources are available. Validity is not explicitly modeled, quantified, or
+consumed.
+In contrast, the proposed architecture defines execution validity as a bounded property that is
+explicitly allocated, consumed, and exhausted according to execution semantics.
+
+466
+
+
+
+Execution is permitted to proceed only while sufficient validity remains. When validity is
+exhausted, execution deterministically terminates or collapses.
+This model enables fine-grained control over execution lifetime, authority, and impact without
+reliance on external policy enforcement or monitoring.
+
+1.1 Motivation
+
+The motivation for treating execution validity as a resource includes:
+• preventing unbounded or runaway execution,
+• limiting the authority of delegated computation,
+• enabling deterministic execution governance,
+• supporting security and compliance by construction.
+
+Validity is therefore elevated from an implicit assumption to an explicit and manageable execution
+property.
+
+2 Execution Validity Model
+This section defines the execution validity model and establishes validity as an explicit, first-class
+property of execution state. The model specifies how validity is represented, constrained, and
+evaluated during execution.
+
+2.1 Execution State with Validity Component
+
+Execution is defined over an explicit execution state space S. Each execution state s ∈ S
+comprises:
+
+• computational state,
+• control flow state,
+• data bindings and memory,
+• an execution validity component.
+
+The execution validity component represents the remaining authority for execution to proceed.
+
+2.2 Definition of Execution Validity
+
+Execution validity is defined as a bounded property that authorizes execution to continue.
+Definition:
+
+Execution validity is the remaining semantic authorization for state transitions to
+occur.
+
+Validity is not implicit, assumed, or derived from external policy. It is an explicit component of
+execution state.
+
+467
+
+
+
+2.3 Validity Domain
+Validity may be represented in one or more domains, including:
+
+• discrete validity units,
+• continuous validity measures,
+• structured or multi-dimensional validity vectors.
+
+The representation of validity does not affect its semantic role as a bounded execution resource.
+
+2.4 Validity as a Necessary Condition for Execution
+Execution transitions are defined only for states with sufficient validity.
+Execution Rule:
+
+A state transition is executable if and only if the execution state possesses non-zero
+remaining validity.
+
+States with exhausted validity are non-executable.
+
+2.5 Separation from Resource Availability
+Execution validity is distinct from conventional resource availability such as:
+
+• CPU time,
+• memory capacity,
+• energy consumption,
+• network bandwidth.
+
+Availability of computational resources does not imply execution validity. Execution may
+terminate due to exhausted validity even when resources remain available.
+
+2.6 Independence from Authorization and Identity
+Execution validity is independent of:
+
+• user identity,
+• access roles,
+• permissions or capabilities,
+• trust boundaries.
+
+Validity is a property of execution state, not of the actor initiating execution.
+
+2.7 Initial Validity Allocation
+Each execution is initialized with an explicit initial validity allocation.
+Initial validity may be determined by:
+
+468
+
+
+
+• system-defined constraints,
+• execution context,
+• prior validity transfer from another execution.
+
+Validity allocation is explicit and deterministic.
+
+2.8 Validity Evaluation Semantics
+Validity is evaluated as part of execution semantics rather than as an external check.
+At each potential state transition, validity is evaluated together with other semantic constraints.
+Transitions that require more validity than remains are non-executable.
+
+2.9 Relationship to State Collapse
+Execution validity exhaustion is a trigger for state collapse.
+Validity Exhaustion Rule:
+
+When execution validity reaches zero, execution deterministically collapses and cannot
+proceed further.
+
+This establishes a direct semantic link between validity accounting and security via state collapse.
+
+2.10 Execution Validity Summary
+The execution validity model defines that:
+
+1. validity is an explicit component of execution state,
+2. execution requires remaining validity,
+3. validity is bounded and exhaustible,
+4. validity is independent of resources and identity,
+5. validity exhaustion deterministically terminates execution.
+
+Execution validity is therefore elevated to a first-class execution resource governing the authority
+and lifetime of computation.
+
+3 Validity Budget and Accounting
+This section defines the allocation, accounting, and evolution of execution validity as a bounded
+execution resource. The validity budget determines the maximum permissible extent of execution
+and is consumed deterministically by execution semantics.
+
+3.1 Validity Budget Definition
+Each execution is associated with an explicit validity budget B, representing the total amount of
+execution validity available to that execution.
+Definition:
+
+469
+
+
+
+A validity budget is a finite allocation of execution validity authorizing a bounded
+number or extent of state transitions.
+
+The validity budget is part of the execution state and evolves deterministically during execution.
+
+3.2 Initial Budget Allocation
+
+The initial validity budget B0 is assigned at execution initialization.
+Initial allocation may be determined by:
+
+• system-defined execution constraints,
+• execution context or class,
+• transferred validity from another execution context.
+
+Initial budget assignment is explicit and reproducible.
+
+3.3 Validity Accounting Function
+
+A validity accounting function
+C : S × T → V
+
+determines the validity cost associated with an execution transition, where V denotes the validity
+domain.
+Each execution transition consumes a deterministic amount of validity according to execution
+semantics.
+
+3.4 Deterministic Consumption
+
+Validity consumption is deterministic and invariant with respect to:
+• execution timing,
+• hardware performance,
+• scheduling or concurrency effects.
+
+Consumption Rule:
+
+For any given execution state and transition, the validity cost is uniquely determined.
+
+This ensures reproducible validity accounting and prevents hidden consumption.
+
+3.5 Budget Update Semantics
+
+After each valid execution transition, the remaining validity budget is updated:
+
+Bn+1 = Bn − C(sn, tn)
+
+Execution transitions are permitted only while Bn > 0.
+
+470
+
+
+
+3.6 No Implicit Budget Replenishment
+
+Validity budgets are not implicitly replenished during execution.
+There is no automatic regeneration, extension, or borrowing of validity unless explicitly defined
+by execution semantics.
+This prevents unbounded or runaway execution.
+
+3.7 Separation from Metering and Billing
+
+Validity accounting is distinct from metering, billing, or resource usage tracking.
+Validity is not an observational metric but a semantic constraint on execution. Accounting
+determines what execution is permitted, not how it is reported.
+
+3.8 Validity Visibility and Inspectability
+
+The remaining validity budget may be exposed for inspection or verification purposes without
+enabling modification.
+Read-only visibility of validity supports:
+
+• execution governance,
+• verification and auditing,
+• predictive execution analysis.
+
+3.9 Accounting Consistency Invariant
+
+Accounting Consistency Invariant:
+
+At all times during execution, the recorded remaining validity budget exactly matches
+the cumulative consumption of executed transitions.
+
+Any inconsistency between execution progress and validity accounting results in execution
+invalidation.
+
+3.10 Validity Budget Summary
+
+The validity budget and accounting model ensures that:
+1. execution validity is explicitly allocated,
+2. validity consumption is deterministic and semantic,
+3. execution cannot exceed its authorized extent,
+4. unbounded execution is impossible,
+5. validity accounting is consistent and verifiable.
+
+Validity budgeting therefore provides a foundational mechanism for governing the scope, lifetime,
+and authority of execution.
+
+471
+
+
+
+4 Validity Consumption and Exhaustion
+This section defines how execution validity is consumed during execution and specifies the
+semantic consequences of validity exhaustion. Validity consumption is intrinsic to execution
+semantics and directly governs execution lifetime and authority.
+
+4.1 Semantic Consumption of Validity
+Validity is consumed as a direct consequence of executing semantic transitions.
+Unlike resource usage metrics that observe execution externally, validity consumption is a
+necessary precondition for state transitions to occur.
+Principle:
+
+No execution transition occurs without consuming execution validity.
+
+4.2 Consumption Granularity
+Validity consumption may be associated with different granularities of execution, including:
+
+• instruction-level transitions,
+• function or method invocations,
+• transactional operations,
+• state mutation events,
+• distributed coordination steps.
+
+Granularity is determined by execution semantics and does not affect the bounded nature of
+validity.
+
+4.3 Non-Uniform Consumption
+Validity consumption is not required to be uniform.
+Different transitions may consume different amounts of validity depending on:
+
+• semantic complexity,
+• security sensitivity,
+• scope of state mutation,
+• delegation depth.
+
+This enables fine-grained governance of execution authority.
+
+4.4 Pre-Execution Consumption Check
+Before executing a transition, remaining validity is evaluated.
+Execution Rule:
+
+A transition is executable if and only if the remaining validity budget is greater than
+or equal to the required validity cost.
+
+472
+
+
+
+Transitions that would overdraw validity are non-executable.
+
+4.5 Validity Exhaustion Semantics
+
+Validity exhaustion occurs when the remaining validity budget reaches zero or falls below the
+minimum required for any further transition.
+Exhaustion Rule:
+
+When execution validity is exhausted, no further state transitions are permitted.
+
+Validity exhaustion is a terminal condition.
+
+4.6 Exhaustion-Induced State Collapse
+
+Validity exhaustion deterministically triggers state collapse.
+Collapse Linkage:
+
+Exhaustion of execution validity results in immediate and irreversible collapse of
+execution state.
+
+Execution terminates without producing a valid result unless explicitly defined otherwise by
+execution semantics.
+
+4.7 Distinction from Timeouts and Limits
+
+Validity exhaustion is distinct from:
+• execution timeouts,
+
+• instruction limits,
+
+• recursion depth limits,
+
+• resource quotas.
+Timeouts and limits interrupt execution externally. Validity exhaustion is an intrinsic semantic
+condition that makes further execution impossible.
+
+4.8 Predictability of Exhaustion
+
+Because validity consumption is deterministic, exhaustion is predictable.
+Remaining validity can be analyzed to determine:
+
+• maximum remaining execution depth,
+
+• allowable delegation scope,
+
+• guaranteed termination bounds.
+This enables static and dynamic reasoning about execution behavior.
+
+473
+
+
+
+4.9 No Partial Execution Beyond Exhaustion
+Execution does not proceed partially once validity is exhausted.
+There is no degraded execution mode, partial completion, or fallback behavior. Exhaustion
+represents a hard semantic boundary.
+
+4.10 Consumption and Exhaustion Summary
+Validity consumption and exhaustion semantics ensure that:
+
+1. every execution transition consumes validity,
+2. consumption is deterministic and semantic,
+3. overconsumption is impossible,
+4. exhaustion deterministically terminates execution,
+5. exhaustion triggers state collapse,
+6. execution authority is strictly bounded.
+
+Validity exhaustion therefore serves as a fundamental execution termination mechanism governing
+authority, lifetime, and safety of computation.
+
+5 Delegation and Transfer of Validity
+This section defines mechanisms for delegation and transfer of execution validity between execution
+contexts. Validity transfer enables controlled propagation of execution authority while preserving
+boundedness, determinism, and security guarantees.
+
+5.1 Delegation as Validity Partitioning
+Delegation is defined as the partitioning of execution validity from a parent execution context to
+a child or subordinate execution context.
+Definition:
+
+Delegation transfers a bounded portion of execution validity to a new execution
+context while reducing the remaining validity of the delegating context.
+
+Delegation does not create new validity; it redistributes existing validity.
+
+5.2 Explicit Delegation Semantics
+Validity delegation is explicit and governed by execution semantics.
+Delegation operations specify:
+
+• the amount of validity transferred,
+• the target execution context,
+• optional constraints on usage or scope.
+
+Implicit or automatic delegation is not permitted unless explicitly defined by execution semantics.
+
+474
+
+
+
+5.3 Conservation of Validity
+Validity is conserved across delegation operations.
+Conservation Rule:
+
+The sum of validity across all related execution contexts remains constant following
+delegation.
+
+This rule prevents duplication or inflation of execution authority.
+
+5.4 Delegated Context Isolation
+Delegated execution contexts operate independently with respect to validity consumption and
+exhaustion.
+Consumption or exhaustion of validity in a delegated context does not replenish or restore validity
+in the delegating context.
+
+5.5 Delegation Depth and Scope Constraints
+Delegation may be subject to constraints such as:
+
+• maximum delegation depth,
+• restricted delegation targets,
+• bounded execution scope.
+
+Such constraints are encoded semantically and enforced through validity accounting.
+
+5.6 Transfer Versus Borrowing
+Validity transfer is not borrowing.
+Transferred validity:
+
+• is not automatically returned,
+• cannot be reclaimed after consumption,
+• is exhausted independently by the receiving context.
+
+Any return of unused validity requires explicit semantic definition.
+
+5.7 Failure and Collapse in Delegated Contexts
+If a delegated execution context exhausts its validity or violates execution semantics, it collapses
+independently.
+Isolation Property:
+
+Collapse of a delegated context does not invalidate the delegating context unless
+explicitly defined by execution semantics.
+
+This enables safe delegation without cascading failure.
+
+475
+
+
+
+5.8 Chained and Hierarchical Delegation
+Delegated contexts may further delegate portions of their validity, forming hierarchical or chained
+delegation structures.
+Validity conservation and exhaustion rules apply transitively across all levels of delegation.
+
+5.9 Delegation for Authority Limitation
+Delegation enables fine-grained limitation of execution authority.
+By transferring only limited validity, a delegating context bounds:
+
+• execution duration,
+• computational impact,
+• security exposure.
+
+Delegation therefore serves as a semantic mechanism for least-authority execution.
+
+5.10 Delegation and Transfer Summary
+Delegation and transfer of validity ensure that:
+
+1. execution authority is explicitly transferable,
+2. transferred authority is bounded and conserved,
+3. delegated execution cannot exceed assigned scope,
+4. exhaustion or collapse is context-local,
+5. authority propagation is deterministic and auditable.
+
+Validity delegation therefore provides a foundational mechanism for secure, governed, and
+compositional execution.
+
+6 Comparison to Gas Limits and Quotas
+This section compares execution validity to conventional gas limits, quotas, timeouts, and resource
+caps. The comparison demonstrates that execution validity constitutes a fundamentally different
+semantic construct rather than an alternative form of metering or limitation.
+
+6.1 Overview of Gas and Quota Models
+Gas limits, quotas, and execution caps are commonly used to restrict resource consumption or
+execution duration.
+Such mechanisms typically:
+
+• measure execution externally,
+• enforce limits through interruption or rejection,
+• observe resource usage rather than execution semantics.
+
+Execution remains conceptually valid until an external limit is reached.
+
+476
+
+
+
+6.2 Observational Versus Semantic Enforcement
+Gas and quota systems observe execution and intervene when thresholds are exceeded.
+In contrast, execution validity is evaluated as part of execution semantics. Validity determines
+whether execution transitions are executable at all.
+Key Distinction:
+
+Gas and quotas observe execution; validity authorizes execution.
+
+6.3 Continuity and Interruption
+When gas or quota limits are exceeded, execution is interrupted or rejected by external enforce-
+ment.
+Such interruption does not imply semantic invalidity of execution state; partial results may exist
+or be committed depending on system design.
+In contrast, validity exhaustion makes execution semantically impossible and triggers state
+collapse.
+
+6.4 Relationship to Execution Authority
+Gas and quotas regulate consumption but do not encode authority.
+Execution validity represents execution authority itself. Possession of remaining validity is a
+necessary condition for any state transition.
+Thus, validity governs not only how much execution may occur, but whether execution may
+occur at all.
+
+6.5 Determinism and Predictability
+Gas consumption may vary depending on:
+
+• implementation details,
+• optimization strategies,
+• hardware or runtime characteristics.
+
+Execution validity consumption is defined by execution semantics and is deterministic with
+respect to state transitions.
+This enables exact reasoning about remaining execution authority.
+
+6.6 Delegation and Transferability
+Gas and quota limits are typically non-transferable and non-delegable.
+Execution validity supports explicit delegation and transfer between execution contexts while
+preserving conservation and boundedness.
+This enables composition and hierarchical governance of execution authority.
+
+6.7 Security and Failure Semantics
+Exceeding gas or quota limits typically results in errors, exceptions, or interrupts.
+
+477
+
+
+
+Validity exhaustion results in deterministic state collapse, preventing any valid result from being
+produced.
+This provides stronger security and correctness guarantees than limit-based interruption.
+
+6.8 Independence from Resource Usage
+Gas and quotas are tied to resource consumption metrics such as CPU time or instruction count.
+Execution validity is independent of resource usage and may be exhausted even when resources
+remain available.
+Validity therefore governs semantic authority rather than physical consumption.
+
+6.9 Non-Equivalence to Gas and Quotas
+No combination of gas limits, quotas, or execution caps can replicate execution validity without
+redefining execution semantics.
+To achieve equivalent behavior, gas or quota mechanisms would need to:
+
+• participate in execution semantics,
+• authorize each state transition,
+• trigger semantic collapse on exhaustion,
+• support deterministic delegation and conservation.
+
+Such modifications would fundamentally transform gas or quota systems into an execution
+validity model.
+
+6.10 Comparison Summary
+In summary:
+
+1. gas and quotas limit observed execution,
+2. execution validity authorizes execution itself,
+3. gas exhaustion interrupts execution,
+4. validity exhaustion collapses execution,
+5. gas measures consumption,
+6. validity governs authority.
+
+Execution validity therefore represents a distinct and technically superior execution control
+paradigm.
+
+7 Formal Properties and Invariants
+This section defines formal properties and invariants of the execution validity architecture. These
+invariants characterize how validity governs execution, consumption, delegation, and termination,
+and distinguish the invention from limit-based or observational execution controls.
+
+478
+
+
+
+7.1 Validity Existence Invariant
+Validity Existence Invariant:
+
+At all times during execution, an execution state possesses a well-defined execution
+validity value.
+
+Execution validity is never implicit, undefined, or inferred from external conditions.
+
+7.2 Validity Authorization Invariant
+Authorization Invariant:
+
+A state transition is executable if and only if sufficient execution validity exists to
+authorize the transition.
+
+No execution transition may occur without consuming execution validity.
+
+7.3 Boundedness Invariant
+Boundedness Invariant:
+
+Execution validity is finite and bounded for every execution context.
+
+Unbounded or infinite execution authority is not permitted within the execution model.
+
+7.4 Deterministic Consumption Invariant
+Deterministic Consumption Invariant:
+
+For any given execution state and transition, the amount of execution validity
+consumed is uniquely determined by execution semantics.
+
+Validity consumption is independent of timing, implementation, or environment.
+
+7.5 Accounting Consistency Invariant
+Accounting Consistency Invariant:
+
+The remaining execution validity at any point equals the initial validity minus the
+cumulative validity consumed by executed transitions.
+
+Any deviation between execution progress and validity accounting results in execution invalidation.
+
+7.6 Conservation Invariant
+Validity Conservation Invariant:
+
+Execution validity cannot be created, duplicated, or amplified during execution.
+
+Delegation and transfer redistribute validity but do not increase total execution authority.
+
+479
+
+
+
+7.7 Delegation Safety Invariant
+Delegation Safety Invariant:
+
+Delegated execution contexts cannot consume more validity than explicitly transferred
+to them.
+
+Delegation therefore enforces strict least-authority execution.
+
+7.8 Non-Replenishment Invariant
+Non-Replenishment Invariant:
+
+Execution validity is not replenished implicitly during execution.
+
+Any increase in validity requires explicit semantic definition outside normal execution flow.
+
+7.9 Exhaustion Termination Invariant
+Exhaustion Invariant:
+
+When execution validity is exhausted, no further execution transitions are permitted.
+
+Validity exhaustion is a terminal condition.
+
+7.10 Collapse Linkage Invariant
+Collapse Linkage Invariant:
+
+Exhaustion of execution validity deterministically results in state collapse.
+
+This invariant establishes a direct semantic bridge between validity governance and security via
+state collapse.
+
+7.11 Non-Bypassability Invariant
+Non-Bypassability Invariant:
+
+No execution path exists that bypasses execution validity evaluation.
+
+Validity enforcement cannot be disabled, reordered, or circumvented.
+
+7.12 Context Locality Invariant
+Context Locality Invariant:
+
+Validity exhaustion and collapse are confined to the execution context in which they
+occur.
+
+Other execution contexts are unaffected unless explicitly defined by semantics.
+
+480
+
+
+
+7.13 Invariant Summary
+The execution validity architecture satisfies the following invariants:
+
+1. explicit and persistent validity state,
+2. validity-authorized execution only,
+3. finite and bounded execution authority,
+4. deterministic validity consumption,
+5. consistent and verifiable accounting,
+6. conservation under delegation,
+7. no implicit replenishment,
+8. deterministic exhaustion termination,
+9. collapse upon exhaustion,
+
+10. non-bypassable enforcement,
+11. context-local effects.
+
+Collectively, these invariants define execution validity as a first-class, governing execution resource
+rather than as a monitoring or limitation mechanism.
+
+8 Failure Modes
+This section analyzes failure modes of the execution validity architecture and demonstrates that
+failures are explicit, deterministic, and governed by validity semantics. Failure conditions do not
+permit execution to exceed authorized validity nor produce valid results.
+
+8.1 Failure Due to Validity Exhaustion
+The primary failure mode of the execution validity model is exhaustion of execution validity.
+Failure Condition:
+
+When remaining execution validity is insufficient to authorize a transition, execution
+deterministically terminates.
+
+Validity exhaustion is not an error but an expected and governed termination condition.
+
+8.2 Failure of Validity Accounting
+Failures may occur due to inconsistency between execution progress and validity accounting,
+including:
+
+• corrupted validity state,
+• inconsistent accounting updates,
+• unauthorized modification of validity values.
+
+Fail-Stop Property:
+
+481
+
+
+
+Any inconsistency in validity accounting results in execution invalidation and state
+collapse.
+
+Execution does not proceed under uncertain validity conditions.
+
+8.3 Failure in Delegation Semantics
+Delegation-related failures may include:
+
+• attempted delegation exceeding available validity,
+• invalid delegation targets,
+• violation of delegation constraints.
+
+Such failures result in rejection of the delegation operation or collapse of the affected execution
+context, depending on execution semantics.
+
+8.4 Failure of Execution Progress
+Execution may fail to progress due to external conditions such as:
+
+• hardware faults,
+• resource exhaustion,
+• process termination.
+
+These failures terminate execution without producing a valid result and do not restore or replenish
+execution validity.
+
+8.5 Partial Execution and Intermediate States
+Partial execution may occur prior to termination or collapse.
+Intermediate states reached before failure:
+
+• do not constitute valid execution completion,
+• do not imply remaining validity,
+• cannot be resumed without reinitialization.
+
+Partial execution cannot be misrepresented as successful execution.
+
+8.6 Adversarial Failure Scenarios
+Adversarial attempts may include:
+
+• forced overconsumption of validity,
+• manipulation of validity accounting,
+• bypass of validity evaluation.
+
+All such attempts result in either immediate termination or state collapse, preventing unauthorized
+execution continuation.
+
+482
+
+
+
+8.7 Failure Propagation and Isolation
+
+Failure due to validity exhaustion or collapse is confined to the execution context in which it
+occurs.
+Isolation Property:
+
+Failure in one execution context does not propagate validity effects to unrelated
+execution contexts.
+
+Delegated or parallel contexts remain governed by their own validity budgets.
+
+8.8 Distinction from Silent Failure Modes
+
+Conventional systems may experience silent failures, such as unnoticed resource overruns or
+policy mis-evaluation.
+In contrast, the execution validity architecture converts such conditions into explicit and deter-
+ministic termination.
+
+8.9 Failure Mode Summary
+
+Failure modes of the execution validity architecture exhibit the following properties:
+1. failures are explicit and deterministic,
+
+2. execution cannot exceed authorized validity,
+
+3. no valid result is produced after failure,
+
+4. accounting inconsistencies result in collapse,
+
+5. failure effects are context-local and contained.
+Failure therefore reinforces execution governance and security rather than weakening it.
+
+9 Example Embodiments
+This section describes non-limiting example embodiments of the execution validity architec-
+ture. The embodiments demonstrate applicability across different system types and execution
+environments without restricting the scope of the claims.
+
+9.1 Virtual Machine Execution
+
+In one embodiment, execution validity is implemented within a virtual machine.
+Each virtual machine instance maintains an execution state that includes a validity budget.
+Instruction execution consumes validity according to deterministic semantic rules. When validity
+is exhausted, execution deterministically collapses and no further instructions are executed.
+This embodiment enables bounded and governed virtual machine execution independent of
+instruction timing or host performance.
+
+483
+
+
+
+9.2 Programming Language Runtime
+In another embodiment, execution validity is integrated into a programming language runtime.
+Language constructs such as function calls, loops, recursion, and state mutation consume
+execution validity as defined by language semantics. Validity exhaustion terminates program
+execution semantically rather than via runtime exceptions or timeouts.
+This embodiment enables language-level governance of execution authority.
+
+9.3 Transactional and Stateful Systems
+In one embodiment, execution validity governs transactional execution in databases or stateful
+services.
+Each transaction is initialized with a validity budget. Transactional operations consume validity,
+and exhaustion results in collapse of the transaction context, preventing partial commits or
+inconsistent state.
+This embodiment supports correctness and governance in stateful execution.
+
+9.4 Distributed Execution Platforms
+In a distributed embodiment, execution validity is applied independently within distributed
+nodes, actors, or shards.
+Validity budgets may be allocated per node or per execution context. Delegation of validity
+enables controlled propagation of execution authority across distributed components.
+Collapse due to validity exhaustion remains local to the affected context unless explicitly defined
+otherwise.
+
+9.5 Delegated and Plugin-Based Execution
+In one embodiment, execution validity is used to govern delegated or plugin-based execution.
+A parent execution context transfers a bounded portion of its validity to a plugin or callback
+context. The plugin cannot exceed its delegated authority, and collapse of the plugin context
+does not invalidate the parent context.
+This embodiment enables safe extensibility without sandboxing.
+
+9.6 Compliance and Governance Systems
+In another embodiment, execution validity is used to enforce compliance and governance con-
+straints.
+Validity budgets encode permissible execution scope and duration. Regulatory or policy con-
+straints are enforced through semantic validity exhaustion rather than post-hoc auditing or
+external policy checks.
+
+9.7 Zero-Trust and Untrusted Execution
+In one embodiment, execution validity governs execution in zero-trust or untrusted environments.
+All execution contexts are treated as untrusted. Validity budgets strictly bound execution
+authority, and exhaustion guarantees termination without valid results.
+
+484
+
+
+
+9.8 Embedded and Resource-Constrained Systems
+In embedded or resource-constrained embodiments, execution validity provides deterministic
+execution bounds without reliance on complex monitoring or policy infrastructure.
+Validity exhaustion ensures predictable termination behavior suitable for safety-critical systems.
+
+9.9 Interoperability with Audit and State Collapse
+In some embodiments, execution validity is combined with audit-native execution and state
+collapse semantics.
+Validity consumption and exhaustion are recorded as semantic events, enabling exact replay and
+verification of execution governance decisions.
+
+9.10 Embodiment Summary
+The example embodiments demonstrate that execution validity as a first-class resource may be
+applied to:
+
+1. virtual machines,
+2. programming language runtimes,
+3. transactional and stateful systems,
+4. distributed execution platforms,
+5. delegated and plugin-based execution,
+6. compliance and governance systems,
+7. zero-trust environments,
+8. embedded and safety-critical systems.
+
+These embodiments illustrate the broad applicability of the proposed architecture without limiting
+the scope of the invention.
+
+10 Conclusion
+This patent specification has described an execution architecture in which execution validity is
+treated as a first-class computational resource governing the authority, lifetime, and scope of
+execution.
+Unlike conventional systems that implicitly assume execution validity or enforce limits through
+external observation and interruption, the proposed architecture defines execution validity as
+an explicit, bounded, and consumable component of execution state. Execution is permitted to
+proceed only while sufficient validity remains to authorize state transitions.
+Validity is allocated deterministically, consumed semantically by execution transitions, conserved
+across delegation, and exhausted according to explicit accounting rules. Validity exhaustion
+represents a terminal semantic condition that makes further execution impossible.
+The architecture establishes a direct semantic linkage between validity exhaustion and state
+collapse. When execution validity is exhausted, execution deterministically collapses and cannot
+produce a valid result. Termination is therefore enforced by semantic necessity rather than by
+discretionary runtime checks, timeouts, or resource exhaustion.
+
+485
+
+
+
+Formal properties and invariants have been defined that guarantee:
+• explicit and persistent execution validity state,
+• bounded and finite execution authority,
+• deterministic and non-bypassable validity consumption,
+• conservation of validity under delegation,
+• prohibition of implicit replenishment,
+• deterministic termination and collapse upon exhaustion,
+• context-local effects of exhaustion and collapse.
+
+Failure modes have been analyzed and shown to reinforce execution governance and security
+guarantees. Inconsistencies in validity accounting, adversarial attempts to exceed authorized
+execution scope, or exhaustion of validity result in explicit termination or state collapse without
+producing valid results.
+Example embodiments demonstrate that execution validity as a first-class resource is broadly
+applicable across virtual machines, programming language runtimes, transactional systems,
+distributed execution platforms, delegated and plugin-based execution, compliance and governance
+systems, zero-trust environments, and embedded or safety-critical systems.
+Collectively, these properties establish that the proposed architecture constitutes a fundamentally
+new execution control paradigm. By elevating execution validity from an implicit assumption
+to an explicit, consumable, and governing execution resource, the invention provides a robust
+foundation for secure, bounded, and governable computation across heterogeneous execution
+environments.
+
+486
